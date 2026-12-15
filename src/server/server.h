@@ -754,8 +754,9 @@ namespace umbriel {
       Output* m_output = nullptr;
       AnimatedValue m_alpha;
       AnimationEvent m_event = AnimationEvent::WindowsOut;
-      // Slide style: vertical offset of the whole snapshot, 0 to 80.
+      // Slide style: normalized progress of the whole snapshot toward the nearest output edge.
       AnimatedValue m_slide;
+      SlideEdge m_slideEdge = SlideEdge::None;
       wlr_box m_captured{};
       int m_canvasX = 0;
       int m_canvasY = 0;

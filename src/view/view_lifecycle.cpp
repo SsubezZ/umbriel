@@ -35,8 +35,6 @@ extern "C" {
 namespace umbriel {
   namespace {
     constexpr Logger kLog("view");
-    // Distance the built-in windows_in "slide" style starts an opener below its resting position.
-    constexpr int kOpenSlidePx = 60;
 
     constexpr int contentTypePriority(ContentType type) {
       switch (type) {
@@ -612,7 +610,8 @@ namespace umbriel {
         if (!m_customFade && (open.style == "popin" || open.style == "zoom")) {
           m_openingScale = std::clamp(open.style == "zoom" ? 0.5 : open.scale, 0.0, 1.0);
         } else if (!m_customFade && open.style == "slide") {
-          m_openingSlide = kOpenSlidePx;
+          m_openingSlide = true;
+          m_openingSlideEdge = SlideEdge::None;
         }
         if (openingInsetPending() && layoutFullscreen()) {
           const wlr_box area = fullscreenLayoutBox();

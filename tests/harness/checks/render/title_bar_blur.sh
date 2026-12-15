@@ -243,17 +243,21 @@ for style in fade slide; do
     echo "$style close snapshot dropped the title bar blur"
     exit 1
   }
-  "$UMBRIEL" clock-advance 500 >/dev/null
-  grim -o HEADLESS-1 "$image"
-  # Slide moves the title bar 40 logical pixels halfway through its 80-pixel exit.
   half_y=$sample_y
-  [[ $style == slide ]] && half_y=$((sample_y + 50))
-  read -r _ half_green _ < <("$UMBRIEL_PIXEL_PROBE" "$image" pixel "$sample_x" "$half_y")
-  ((half_green > 10 && half_green < first_green - 10)) || {
-    echo "$style close snapshot did not fade title bar blur: first=$first_green half=$half_green"
-    exit 1
-  }
-  "$UMBRIEL" clock-advance 500 >/dev/null
+  if [[ $style == fade ]]; then
+    "$UMBRIEL" clock-advance 500 >/dev/null
+    grim -o HEADLESS-1 "$image"
+    read -r _ half_green _ < <("$UMBRIEL_PIXEL_PROBE" "$image" pixel "$sample_x" "$half_y")
+    ((half_green > 10 && half_green < first_green - 10)) || {
+      echo "$style close snapshot did not fade title bar blur: first=$first_green half=$half_green"
+      exit 1
+    }
+    "$UMBRIEL" clock-advance 500 >/dev/null
+  else
+    # Slide carries the snapshot fully past the nearest edge, so a fixed probe cannot follow it at the
+    # midpoint. The fade case above covers the mid-fade blur; here keep the first-frame and final checks.
+    "$UMBRIEL" clock-advance 1000 >/dev/null
+  fi
   grim -o HEADLESS-1 "$image"
   read -r _ green _ < <("$UMBRIEL_PIXEL_PROBE" "$image" pixel "$sample_x" "$half_y")
   ((green < 5)) || {

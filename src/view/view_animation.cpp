@@ -210,7 +210,34 @@ namespace umbriel {
       presented.width = box.width * scale;
       presented.height = box.height * scale;
       presented.x = box.x + (box.width - presented.width) / 2;
-      presented.y = box.y + (box.height - presented.height) / 2 + std::lerp(m_openingSlide, 0.0, progress);
+      presented.y = box.y + (box.height - presented.height) / 2;
+      if (m_openingSlide) {
+        const wlr_box area = fullscreenArea();
+        switch (m_openingSlideEdge) {
+        case SlideEdge::Left: {
+          const double start = area.x - presented.width;
+          presented.x = start + (presented.x - start) * progress;
+          break;
+        }
+        case SlideEdge::Right: {
+          const double start = area.x + area.width;
+          presented.x = start + (presented.x - start) * progress;
+          break;
+        }
+        case SlideEdge::Top: {
+          const double start = area.y - presented.height;
+          presented.y = start + (presented.y - start) * progress;
+          break;
+        }
+        case SlideEdge::Bottom: {
+          const double start = area.y + area.height;
+          presented.y = start + (presented.y - start) * progress;
+          break;
+        }
+        case SlideEdge::None:
+          break;
+        }
+      }
     }
     presented.width = std::max(1.0, presented.width);
     presented.height = std::max(1.0, presented.height);
@@ -241,7 +268,8 @@ namespace umbriel {
       return;
     }
     m_openingScale = 1.0;
-    m_openingSlide = 0;
+    m_openingSlide = false;
+    m_openingSlideEdge = SlideEdge::None;
     if (!m_mapped) {
       return;
     }
@@ -736,6 +764,11 @@ namespace umbriel {
   void View::placePresentedBox(const wlr_box& box) { placePresentedBox(fractionalBox(box)); }
 
   void View::placePresentedBox(const wlr_fbox& box) {
+    if (m_openingSlide && m_openingSlideEdge == SlideEdge::None) {
+      const wlr_box area = fullscreenArea();
+      m_openingSlideEdge =
+          nearestSlideEdge(box.x, box.y, box.width, box.height, area.x, area.y, area.width, area.height);
+    }
     const wlr_fbox presented = openingInsetBox(box);
     setScenePosition(presented.x, presented.y);
     m_presentation.setSize(presented.width, presented.height);
@@ -782,7 +815,8 @@ namespace umbriel {
     m_customFade =
         animation.enabled && open.enabled && effectRegistry().animationEffect(AnimationEvent::WindowsIn) != nullptr;
     m_openingScale = 1.0;
-    m_openingSlide = 0;
+    m_openingSlide = false;
+    m_openingSlideEdge = SlideEdge::None;
     if (!animation.enabled
         || !open.enabled
         || (open.style == "none" && effectRegistry().animationEffect(AnimationEvent::WindowsIn) == nullptr)) {
@@ -794,6 +828,8 @@ namespace umbriel {
       setFadeAlpha(0.0F);
       if (!m_customFade && (open.style == "popin" || open.style == "zoom")) {
         m_openingScale = std::clamp(open.style == "zoom" ? 0.5 : open.scale, 0.0, 1.0);
+      } else if (!m_customFade && open.style == "slide") {
+        m_openingSlide = true;
       }
       scheduleFrame();
     }

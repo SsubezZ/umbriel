@@ -809,7 +809,7 @@ namespace umbriel {
     wlr_fbox floatingOpeningBox() const;
     // A built-in popin, zoom, or slide open offsets the presented box inside the box the layout assigned it, until
     // the fade that drives it reaches rest.
-    bool openingInsetPending() const { return m_openingScale < 1.0 || m_openingSlide != 0; }
+    bool openingInsetPending() const { return m_openingScale < 1.0 || m_openingSlide; }
     bool openingInsetActive() const {
       return (openingInsetPending() && (tiledOpeningActive() || fullscreenOpeningActive() || floatingOpeningActive()))
           || minimizeInsetActive();
@@ -1266,9 +1266,10 @@ namespace umbriel {
     float m_layoutMotionDirection = 1.0F;
     bool m_tiledOpeningDeferred = false;
     // Inset a built-in windows_in style starts an opener at, interpolated to rest by the fade: a popin or zoom scale
-    // (1.0 = none) and a slide offset in logical pixels (0 = none).
+    // (1.0 = none) and whether slide starts the opener fully off an output edge.
     double m_openingScale = 1.0;
-    int m_openingSlide = 0;
+    bool m_openingSlide = false;
+    SlideEdge m_openingSlideEdge = SlideEdge::None;
     // m_fade is driving a minimize or its restore rather than an opening.
     bool m_minimizeFade = false;
     bool m_tiled = false;

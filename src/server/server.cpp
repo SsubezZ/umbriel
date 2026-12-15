@@ -1598,7 +1598,7 @@ namespace umbriel {
     if (effectRegistry().animationEffect(event) == nullptr) {
       if (style == "slide") {
         m_slide.snap(0.0);
-        m_slide.retarget(80.0, durationMs, curve);
+        m_slide.retarget(1.0, durationMs, curve);
       } else if (style == "zoom") {
         m_shrinkTo = 0.5;
       } else if (style == "popin") {
@@ -1737,9 +1737,35 @@ namespace umbriel {
     const double scale = shrinks ? std::lerp(1.0, m_shrinkTo, closeProgress) : 1.0;
     const int width = std::max(1, static_cast<int>(std::lround(m_captured.width * scale)));
     const int height = std::max(1, static_cast<int>(std::lround(m_captured.height * scale)));
-    const int x = m_canvasX + (shrinks ? (m_captured.width - width) / 2 : 0);
-    const int y =
-        m_canvasY + (shrinks ? (m_captured.height - height) / 2 : 0) + static_cast<int>(std::lround(m_slide.current()));
+    double slideX = 0.0;
+    double slideY = 0.0;
+    if (m_slide.target() != m_slide.from()) {
+      const wlr_box area = m_output != nullptr ? m_output->layoutBox() : wlr_box{};
+      if (m_slideEdge == SlideEdge::None) {
+        m_slideEdge = nearestSlideEdge(
+            m_canvasX, m_canvasY, m_captured.width, m_captured.height, area.x, area.y, area.width, area.height
+        );
+      }
+      const double progress = std::clamp(m_slide.current(), 0.0, 1.0);
+      switch (m_slideEdge) {
+      case SlideEdge::Left:
+        slideX = (area.x - (m_canvasX + m_captured.width)) * progress;
+        break;
+      case SlideEdge::Right:
+        slideX = ((area.x + area.width) - m_canvasX) * progress;
+        break;
+      case SlideEdge::Top:
+        slideY = (area.y - (m_canvasY + m_captured.height)) * progress;
+        break;
+      case SlideEdge::Bottom:
+        slideY = ((area.y + area.height) - m_canvasY) * progress;
+        break;
+      case SlideEdge::None:
+        break;
+      }
+    }
+    const int x = m_canvasX + (shrinks ? (m_captured.width - width) / 2 : 0) + static_cast<int>(std::lround(slideX));
+    const int y = m_canvasY + (shrinks ? (m_captured.height - height) / 2 : 0) + static_cast<int>(std::lround(slideY));
     wlr_scene_node_set_position(&m_tree->node, x, y);
     if (!wlr_scene_node_set_fractional_transform(
             &m_tree->node, m_capturedPresentation.x + m_fractionalOffsetX,

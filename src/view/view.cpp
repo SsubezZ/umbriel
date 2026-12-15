@@ -699,7 +699,8 @@ namespace umbriel {
       clearLaunchPlacement(true, true);
     }
     m_openingScale = 1.0;
-    m_openingSlide = 0;
+    m_openingSlide = false;
+    m_openingSlideEdge = SlideEdge::None;
     setOnActiveWorkspace(true);
   }
 

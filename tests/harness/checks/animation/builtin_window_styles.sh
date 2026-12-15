@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Built-in slide keeps more opacity than fade at the same point in the timeline, so its existing movement remains
-# visible during both window opening and closing. Built-in popin shrinks a closing snapshot toward its own centre.
+# Built-in slide keeps more opacity than fade at the same point in the timeline and travels the whole way from/to
+# the nearest output edge, so its movement is sampled inside the window midway through that travel. Built-in popin
+# shrinks a closing snapshot toward its own centre.
 # Built-in fade applies one alpha to the whole window: a red parent fully covered by a blue subsurface never shows
 # through it while opening or closing, as it would if each buffer faded on its own.
 # A shown tab keeps its close snapshot over its red replacement; an already-hidden tab never contributes pixels.
@@ -161,7 +162,8 @@ sed -i 's/^style = "fade" # OPEN_STYLE$/style = "slide" # OPEN_STYLE/' "$UMBRIEL
 "$UMBRIEL" msg config-reload > /dev/null
 spawn style-slide
 "$UMBRIEL" clock-advance 2350
-slide_open=$(sample_blue 940 310)
+# The window's centre is nearest the top edge: at 0.47 the box spans roughly -43..197 vertically.
+slide_open=$(sample_blue 940 120)
 assert_slide_brighter opening "$fade_open" "$slide_open"
 "$UMBRIEL" clock-advance 5000
 
@@ -174,7 +176,8 @@ sed -i 's/^style = "fade" # CLOSE_STYLE$/style = "slide" # CLOSE_STYLE/' "$UMBRI
 "$UMBRIEL" msg config-reload > /dev/null
 "$UMBRIEL" msg window-close "$(window_id style-slide)" > /dev/null
 "$UMBRIEL" clock-advance 2350
-slide_close=$(sample_blue 940 310)
+# Same timeline from the resting box: at 0.47 the box spans roughly -17..222 vertically.
+slide_close=$(sample_blue 940 120)
 assert_slide_brighter closing "$fade_close" "$slide_close"
 "$UMBRIEL" clock-advance 5000
 

@@ -141,6 +141,18 @@ namespace umbriel {
     Overlays,
   };
 
+  // The output edge a lifecycle slide enters from or leaves toward.
+  enum class SlideEdge : uint8_t {
+    None,
+    Left,
+    Right,
+    Top,
+    Bottom,
+  };
+  SlideEdge nearestSlideEdge(
+      double x, double y, double width, double height, double areaX, double areaY, double areaWidth, double areaHeight
+  );
+
   // Anything the central frame tick advances. Registering with the Server is the only thing an owner has to do; the
   // three traversals (advance, is-anything-running, is-anything-running-for-this-output) all derive from this.
   class Animatable {

@@ -18,6 +18,32 @@
 
 namespace umbriel {
 
+  SlideEdge nearestSlideEdge(
+      double x, double y, double width, double height, double areaX, double areaY, double areaWidth, double areaHeight
+  ) {
+    const double centreX = x + (width / 2.0);
+    const double centreY = y + (height / 2.0);
+    const double left = centreX - areaX;
+    const double right = (areaX + areaWidth) - centreX;
+    const double top = centreY - areaY;
+    const double bottom = (areaY + areaHeight) - centreY;
+    // Strict comparisons in this order keep the tie-break: bottom, right, top, left.
+    SlideEdge edge = SlideEdge::Bottom;
+    double closest = bottom;
+    if (right < closest) {
+      edge = SlideEdge::Right;
+      closest = right;
+    }
+    if (top < closest) {
+      edge = SlideEdge::Top;
+      closest = top;
+    }
+    if (left < closest) {
+      edge = SlideEdge::Left;
+    }
+    return edge;
+  }
+
   uint64_t nextAnimationTransitionId() {
     static std::atomic<uint64_t> nextId{1};
     uint64_t id = nextId.fetch_add(1, std::memory_order_relaxed);
